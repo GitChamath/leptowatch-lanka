@@ -216,15 +216,20 @@ would already have been online (`heldout_public` in `data/weekly_state.json`):
 | Held-out 2018+, Warning right when it fires | Weeks 1–4 | Weeks 5–8 |
 |---|---|---|
 | Officer's up-to-date count | **74.0%** (1,120 of 1,513) | **67.4%** (1,032 of 1,531) |
-| Public reports only, 8 weeks late | **65.7%** (828 of 1,261) | **63.4%** (806 of 1,271) |
+| Public reports only, 8 weeks late | **65.6%** (870 of 1,326) | **63.2%** (843 of 1,333) |
 | Windows worse than normal anyway | 55.5% | 55.9% |
 
 These are the current figures, after the data-cleaning fix below (before it: 71.7% / 66.4% and 66.0% / 61.0%
 against 54%). The site shows both rows. The rule itself is unchanged. Two changes to live use follow from this:
 
-- *Live outlook uses the latest public report when it is under 9 weeks old* (`PUBLIC_DELAY` + 7 days), exactly as the
-  public-only back-test does; before, it only used a report from the last 7 days, which public reports never are, so
-  without an officer count every district fell back to rain alone. An officer's count still replaces it.
+- *Live outlook uses the latest public report when it is at most 10 weeks old* (`PUBLIC_MAX_AGE` = 70 days), exactly
+  as the public-only back-test does; before, it only used a report from the last 7 days, which public reports never
+  are, so without an officer count every district fell back to rain alone. An officer's count still replaces it.
+  The limit was 9 weeks (63 days) until 5 December 2026: report no. 40 went online on 1 December, 65 days after the
+  week it covers, so on each Saturday the newest report was already too old and no district had a case count. On the
+  same data the public-only Warning scored 65.7% (828 of 1,261) and 63.4% (806 of 1,271) with the 9-week limit and
+  65.6% (870 of 1,326) and 63.2% (843 of 1,333) with 10 weeks: about the same, over about 300 more judged
+  decisions per distance. The limit was raised to keep case counts flowing, not to improve the scores.
 - *A Watch with no case count at all is shown as "Needs case count"*, not as Watch. Looked at after the fact on
   held-out years, a rain-only Watch with no case count was right 54.5% of the time (209 decisions) against 55.5% by
   chance, so it should not look like an alert. This changes only the display; Warning, Watch and Normal and their
@@ -319,7 +324,9 @@ The earlier zone-level analysis (69% vs a 48% base rate) did not hold up at dist
   normal, so about half of all months qualify (53% base rate). That is the right target for "is this season
   turning" but it is not an outbreak threshold, and a 71% hit rate should be read against 53%, not against zero.
 - Public case reports go online about 8 weeks late, so without an officer's count the weekly outlook uses a
-  report up to 9 weeks old (with nothing that recent, a wetter-than-usual district shows "Needs case count"), and Warnings are right less often (66% / 63% instead of 74% / 67%).
+  report up to 10 weeks old (with nothing that recent, a wetter-than-usual district shows "Needs case count"), and Warnings are right less often (66% / 63% instead of 74% / 67%).
+  In late 2026 reports have been going online 65 days or more after their week, so a single late report can still
+  leave every district without a case count for a week or two.
 - Where a district usually has no cases at all at this time of year (its usual is 0, e.g. Mannar, Kilinochchi
   and Mullaitivu in November), "usual" is treated as unknown, in the back-test and live, so a count there cannot
   make a Warning. A better small-number rule would need its own pre-registered test.

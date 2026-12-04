@@ -77,7 +77,7 @@ class Engine(unittest.TestCase):
         w, delay = D(2020, 6, 6), weekly.PUBLIC_DELAY
         d = self.district()
         before = d.assess(w, 1, delay=delay)
-        self.assertLessEqual((w - D.fromisoformat(before["cases_to"])).days, delay + 7)
+        self.assertLessEqual((w - D.fromisoformat(before["cases_to"])).days, weekly.PUBLIC_MAX_AGE)
         d.cases.years[2020] = [p if p[0] <= w - dt.timedelta(delay) else (p[0], p[1] * 3) for p in d.cases.years[2020]]
         d.cases._dates = {y: [x for x, _ in p] for y, p in d.cases.years.items()}
         d._level, d._ratio = {}, {}
@@ -109,6 +109,19 @@ class Engine(unittest.TestCase):
             self.assertEqual(weekly.level_of(public["rain_signal"], c, public["officer_normal"]), rec["level"])
             self.assertEqual(public["officer_normal"] and round(public["officer_normal"], 1), rec["cases_normal"])
             self.assertEqual(public["officer_cases_for_warning"], rec["cases_for_warning"])
+
+    def test_live_public_report_age_limit(self):
+        w = D(2020, 6, 6)
+        ages = []
+        for cut in (weekly.PUBLIC_MAX_AGE - 4, weekly.PUBLIC_MAX_AGE + 2):   # reports are weekly: one each side
+            d = self.district()
+            d.cases.years[2020] = [p for p in d.cases.years[2020] if p[0] <= w - dt.timedelta(cut)]
+            d.cases._dates = {y: [x for x, _ in p] for y, p in d.cases.years.items()}
+            age = (w - d.cases.years[2020][-1][0]).days
+            ages.append(age <= weekly.PUBLIC_MAX_AGE)
+            r = weekly.live_assess(d, w, 1, {})
+            self.assertEqual(r["cases_data_month"] is not None, age <= weekly.PUBLIC_MAX_AGE, age)
+        self.assertEqual(ages, [True, False])
 
 
 if __name__ == "__main__":

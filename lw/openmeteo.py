@@ -77,7 +77,9 @@ def _average(resp):
 
 def collect(start=dt.date(2006, 1, 1), today=None, log=print):
     """Fetch history (resumable: from each district's last stored day) and the 16-day forecast."""
-    today = today or dt.date.today()
+    # Open-Meteo's archive ends at today's UTC date: in Sri Lanka (UTC+5:30) the local date is a day ahead
+    # until 05:30, and asking for it fails every district
+    today = today or dt.datetime.now(dt.timezone.utc).date()
     con = sqlite3.connect(WEEKLY_DB)
     con.executescript(SCHEMA)
     issued = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")

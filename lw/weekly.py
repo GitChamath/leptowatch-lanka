@@ -16,7 +16,7 @@ The 8-week rain window and the 1.4 x normal Warning bar come from accuracy round
 Judged against: cases in the next 28 days (lead 1) or in days 29-56 (lead 2) above the normal for that window.
 Two back-tests: with the officer's own count for the 28 days to W (what the dashboard asks for), and with
 public reports only, which go online about PUBLIC_DELAY days late. The live outlook uses the officer's count
-when entered, otherwise the latest public report under PUBLIC_DELAY + 7 days old.
+when entered, otherwise the latest public report at most PUBLIC_MAX_AGE days old.
 Weekly cases come from the year-to-date totals in each Weekly Epidemiological Report, interpolated
 by day between reports no more than MAX_GAP days apart.
 """
@@ -37,6 +37,10 @@ MAX_GAP = 21                # longest gap between reports we interpolate across
 # Epidemiology Unit's file names is a median 57 days (never under 17) after the week's end for the 158 reports from
 # 2023-2026 that carry one (2026 so far: 48 to 64 days). The public-only back-test and the live outlook allow for this.
 PUBLIC_DELAY = 56
+# Oldest public report the outlook still uses, counted from the week it covers to the decision day: 10 weeks.
+# Was 9 weeks (63 days) until 5 Dec 2026, when report no. 40 went online 65 days after its week and the newest
+# report was 69 days old, so no district had a case count. Applied the same way in the public-only back-test.
+PUBLIC_MAX_AGE = 70
 LEADS = (1, 2)              # 1: next 28 days; 2: days 29-56
 SEASONAL_MIN_YEARS = 5
 FIRST_DECISION = dt.date(2011, 1, 1)
@@ -187,11 +191,14 @@ class District:
                     r.append(x)
         return st.median(r) if len(r) >= SEASONAL_MIN_YEARS else None
 
-    def assess(self, w, lead, delay=0, max_age=7):
+    def assess(self, w, lead, delay=0, max_age=None):
         """Decision on Saturday w. Case reports count as published `delay` days after the week they cover, and
-        the latest published one is used if it is at most `max_age` days older than that.
+        the latest published one is used if it is at most `max_age` days older than that (default: 7 for the
+        officer's count, else up to PUBLIC_MAX_AGE days before w).
         delay=0: the officer's own count for the 4 weeks to w (the figure the dashboard asks for).
         delay=PUBLIC_DELAY: public Weekly Epidemiological Reports only, as they really appear online."""
+        if max_age is None:
+            max_age = PUBLIC_MAX_AGE - delay if delay else 7
         rd = self.rainy(w)
         if rd is None:
             return None
@@ -302,9 +309,9 @@ def officer_counts(con):
 
 def live_assess(d, w, lead, officer):
     """Like District.assess, but the last 28 days' cases may come from an officer. Without one, the latest public
-    report is used if it is under PUBLIC_DELAY + 7 days old, as in the public-only back-test. The normal falls
+    report is used if it is at most PUBLIC_MAX_AGE days old, as in the public-only back-test. The normal falls
     back to the most recent 52-week level within two years, marked low confidence."""
-    a = d.assess(w, lead, max_age=PUBLIC_DELAY + 7)
+    a = d.assess(w, lead, max_age=PUBLIC_MAX_AGE)
     if a is None:
         return None
     c = officer.get(w)
