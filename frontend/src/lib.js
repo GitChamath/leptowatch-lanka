@@ -43,7 +43,11 @@ export const SHOWN = ["warning", "watch", "needcount", "normal"];
 
 /** What the weekly map shows. A Watch with no case count at all is "needs case count": in the back-test, rain alone
  * was right only about as often as chance, so it should not look like a Watch until cases are known. */
-export const shownLevel = (c) => (!c ? "nodata" : c.level === "watch" && c.case_signal == null ? "needcount" : c.level);
+export const shownLevel = (c) => (!c ? "nodata" : c.level === "watch" && c.case_signal == null && !zeroUsual(c) ? "needcount" : c.level);
+
+/** A case count is known but there is no usual to compare it with: the district usually has no cases at this time of
+ * year, so its usual is treated as unknown (README, Known limits). Display only; the rule is unchanged. */
+export const zeroUsual = (c) => !!c && c.case_signal == null && c.cases_data_month != null;
 
 /** A Watch on rain alone where the case count is known and not above usual. Shown paler on the map. */
 export const rainOnly = (c) => !!c && c.level === "watch" && !!c.rain_signal && c.case_signal === false;
@@ -53,6 +57,9 @@ export const WHY = new Proxy({}, { get: (_, k) => t(`why_${String(k)}`) });
 /** Plain explanation of why the current outlook has its level, given which signals are known. */
 export function whyText(c) {
   if (!c) return WHY.nodata;
+  if (zeroUsual(c) && c.level !== "warning") {
+    return t(c.level === "watch" ? "why_zero_watch" : "why_zero_normal", { n: c.cases_data_month });
+  }
   const caseKnown = c.case_signal != null;
   if (c.level === "warning") return WHY.warning;
   if (c.level === "watch") {
@@ -66,7 +73,7 @@ export function whyText(c) {
 
 /** The "based on" line for a weekly record: an up-to-date count, the latest (late) public report, or rain only. */
 export function weeklyBasis(c) {
-  if (c.case_signal == null) return t("wk_basis_rain", { date: fmtDay(c.decided) });
+  if (c.case_signal == null && !zeroUsual(c)) return t("wk_basis_rain", { date: fmtDay(c.decided) });
   if (!c.officer && c.cases_to && c.cases_to !== c.decided) {
     return t("wk_basis_public", { date: fmtDay(c.decided), cases: fmtDay(c.cases_to) });
   }

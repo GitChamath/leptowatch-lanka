@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Delta, Kpi, Rich, Status } from "./bits.jsx";
-import { ACTIONS, LEVEL_MEANING, fmtDay, shownLevel, weeklyBasis, whyText } from "../lib.js";
+import { ACTIONS, LEVEL_MEANING, fmtDay, shownLevel, weeklyBasis, whyText, zeroUsual } from "../lib.js";
 import { t } from "../i18n.js";
 
 const pc = (x) => `${Math.round(x * 100)}%`;
@@ -17,7 +17,7 @@ export default function WeeklyCard({ name, w, model, evaluation, onSave }) {
   const lead = "1";
   const c = w?.[lead];
   if (!c) return null;
-  const lv = c.level, known = c.case_signal != null, shown = shownLevel(c);
+  const lv = c.level, known = c.case_signal != null, shown = shownLevel(c), zero = zeroUsual(c);
   const r = c.risk, hp = model?.[lead]?.high_priority?.heldout, held = evaluation?.[lead]?.heldout;
   const held2 = evaluation?.["2"]?.heldout;
   const pub = evaluation?.["1"]?.heldout_public, pub2 = evaluation?.["2"]?.heldout_public;
@@ -54,10 +54,10 @@ export default function WeeklyCard({ name, w, model, evaluation, onSave }) {
             reference={t("usual_days", { n: Math.round(c.rainy_days_normal) })}
             delta={c.rain_signal ? <Delta tone="up">{t("wetter")}</Delta> : <Delta tone="flat">{t("not_wetter")}</Delta>} />
           <Kpi icon="cases" label={fromReport ? t("wk_cases_public", { date: fmtDay(c.cases_to) }) : t("wk_cases", { date: fmtDay(end) })}
-            value={known ? c.cases_data_month : "—"}
-            reference={c.cases_normal != null ? t("usual", { n: Math.round(c.cases_normal) }) : t("not_reported")}
+            value={known || zero ? c.cases_data_month : "—"}
+            reference={c.cases_normal != null ? t("usual", { n: Math.round(c.cases_normal) }) : zero ? t("usual_none") : t("not_reported")}
             delta={known ? (c.case_signal ? <Delta tone="up">{t("more_cases")}</Delta> : <Delta tone="flat">{t("not_more")}</Delta>)
-              : <Delta tone="flat">{t("waiting")}</Delta>} />
+              : <Delta tone="flat">{t(zero ? "cant_compare" : "waiting")}</Delta>} />
         </div>
         <WeeklyEntry name={name} end={end} c={c} onSave={onSave} />
       </div>

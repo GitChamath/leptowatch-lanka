@@ -103,6 +103,10 @@ const TEXT = {
     why_says: "Why it says {level}", rainy_days_in: "Rainy days · {month}", cases_in: "Cases · {month}",
     usual_days: "Usual: {n} days", usual: "Usual: {n}", wetter: "▲ Wetter than usual", not_wetter: "Not wetter",
     more_cases: "▲ More than usual", not_more: "Not more", not_reported: "Not reported yet", waiting: "Waiting for count",
+    usual_none: "Usual: none at this time of year", cant_compare: "Can't compare with usual",
+    why_zero_watch: "It has been wetter than usual. There were {n} cases in the last 4 weeks, but this district usually has none at this time of year, so cases cannot be compared with usual. Treat any rise as worth checking.",
+    why_zero_normal: "Rain is not above usual. There were {n} cases in the last 4 weeks; this district usually has none at this time of year, so cases cannot be compared with usual.",
+    sms_usual_none: "usually none at this time of year",
     usual_month: "A usual {month} in {district}", about_cases: "about {n} cases", worked_from: " · worked out from cases up to {month}",
     cases_chart: "Cases each month · 3 years to {month}",
     add_count: "Add {month} case count", update_count: "Update {month} case count", add_btn: "Add count", update_btn: "Update",
@@ -186,6 +190,10 @@ const TEXT = {
     why_says: "{level} යැයි කියන්නේ ඇයි", rainy_days_in: "වැසි දින · {month}", cases_in: "රෝගීන් · {month}",
     usual_days: "සුපුරුදු: දින {n}", usual: "සුපුරුදු: {n}", wetter: "▲ සුපුරුදු ප්‍රමාණයට වඩා වැසි", not_wetter: "වැසි වැඩි නැත",
     more_cases: "▲ සුපුරුදු ප්‍රමාණයට වඩා වැඩි", not_more: "වැඩි නැත", not_reported: "තවම වාර්තා වී නැත", waiting: "සංඛ්‍යාව බලාපොරොත්තුවෙන්",
+    usual_none: "සුපුරුදු: වසරේ මෙම කාලයේ රෝගීන් නැත", cant_compare: "සුපුරුදු ප්‍රමාණය සමඟ සැසඳිය නොහැක",
+    why_zero_watch: "සුපුරුදු ප්‍රමාණයට වඩා වැසි ඇත. පසුගිය සති 4 තුළ රෝගීන් {n} ක් සිටි නමුත්, වසරේ මෙම කාලයේ මෙම දිස්ත්‍රික්කයේ සාමාන්‍යයෙන් රෝගීන් නැති බැවින් සුපුරුදු ප්‍රමාණය සමඟ සැසඳිය නොහැක. ඕනෑම වැඩිවීමක් පරීක්ෂා කරන්න.",
+    why_zero_normal: "වැසි සුපුරුදු ප්‍රමාණයට වඩා වැඩි නැත. පසුගිය සති 4 තුළ රෝගීන් {n} ක් සිටියහ; වසරේ මෙම කාලයේ මෙම දිස්ත්‍රික්කයේ සාමාන්‍යයෙන් රෝගීන් නැති බැවින් සුපුරුදු ප්‍රමාණය සමඟ සැසඳිය නොහැක.",
+    sms_usual_none: "වසරේ මෙම කාලයේ සාමාන්‍යයෙන් රෝගීන් නැත",
     usual_month: "{district} හි සුපුරුදු {month} මාසයක්", about_cases: "රෝගීන් {n} පමණ", worked_from: " · {month} දක්වා රෝගීන්ගෙන් ගණනය කළේ",
     cases_chart: "මාසිකව රෝගීන් · {month} දක්වා වසර 3",
     add_count: "{month} රෝගී සංඛ්‍යාව ඇතුළත් කරන්න", update_count: "{month} රෝගී සංඛ්‍යාව යාවත්කාලීන කරන්න", add_btn: "ඇතුළත් කරන්න", update_btn: "යාවත්කාලීන කරන්න",
@@ -269,6 +277,10 @@ const TEXT = {
     why_says: "ஏன் {level}", rainy_days_in: "மழை நாட்கள் · {month}", cases_in: "நோயாளர்கள் · {month}",
     usual_days: "வழக்கம்: {n} நாட்கள்", usual: "வழக்கம்: {n}", wetter: "▲ வழக்கத்தை விட அதிக மழை", not_wetter: "மழை அதிகமில்லை",
     more_cases: "▲ வழக்கத்தை விட அதிகம்", not_more: "அதிகமில்லை", not_reported: "இன்னும் அறிவிக்கப்படவில்லை", waiting: "எண்ணிக்கைக்காகக் காத்திருக்கிறது",
+    usual_none: "வழக்கம்: ஆண்டின் இந்தக் காலத்தில் நோயாளர்கள் இல்லை", cant_compare: "வழக்கத்துடன் ஒப்பிட முடியாது",
+    why_zero_watch: "வழக்கத்தை விட அதிக மழை பெய்துள்ளது. கடந்த 4 வாரங்களில் {n} நோயாளர்கள் இருந்தனர், ஆனால் ஆண்டின் இந்தக் காலத்தில் இந்த மாவட்டத்தில் வழக்கமாக நோயாளர்கள் இல்லாததால் வழக்கத்துடன் ஒப்பிட முடியாது. எந்த அதிகரிப்பையும் சரிபாருங்கள்.",
+    why_zero_normal: "மழை வழக்கத்தை விட அதிகமில்லை. கடந்த 4 வாரங்களில் {n} நோயாளர்கள் இருந்தனர்; ஆண்டின் இந்தக் காலத்தில் இந்த மாவட்டத்தில் வழக்கமாக நோயாளர்கள் இல்லாததால் வழக்கத்துடன் ஒப்பிட முடியாது.",
+    sms_usual_none: "ஆண்டின் இந்தக் காலத்தில் வழக்கமாக நோயாளர்கள் இல்லை",
     usual_month: "{district} மாவட்டத்தில் ஒரு வழக்கமான {month}", about_cases: "சுமார் {n} நோயாளர்கள்", worked_from: " · {month} வரையான நோயாளர்களிலிருந்து கணக்கிடப்பட்டது",
     cases_chart: "மாதாந்த நோயாளர்கள் · {month} வரை 3 ஆண்டுகள்",
     add_count: "{month} நோயாளர் எண்ணிக்கையைச் சேர்க்கவும்", update_count: "{month} நோயாளர் எண்ணிக்கையைப் புதுப்பிக்கவும்", add_btn: "சேர்க்கவும்", update_btn: "புதுப்பிக்கவும்",
@@ -356,15 +368,16 @@ export function staffSms(l, district, c) {
   const lv = { en: { warning: "WARNING", watch: "WATCH" }, si: { warning: "අනතුරු ඇඟවීම", watch: "සුපරීක්ෂාව" },
     ta: { warning: "எச்சரிக்கை", watch: "கண்காணிப்பு" } }[l][c.level];
   const rd = c.rainy_days, rn = Math.round(c.rainy_days_normal);
-  const hasCases = c.cases_data_month != null && c.cases_normal != null;
-  const cn = hasCases ? Math.round(c.cases_normal) : null;
+  const hasCases = c.cases_data_month != null;
+  // a district whose usual is zero at this time of year has a count but nothing to compare it with
+  const usualText = (word) => (c.cases_normal != null ? `${word} ${Math.round(c.cases_normal)}` : t("sms_usual_none", {}, l));
   return {
     en: `LeptoWatch ${d}: rat fever ${lv} for ${monthName}. Rainy days ${rd} (usual ${rn})`
-      + (hasCases ? `, cases ${c.cases_data_month} (usual ${cn})` : "") + ". Please start farmer awareness and report new cases early.",
+      + (hasCases ? `, cases ${c.cases_data_month} (${usualText("usual")})` : "") + ". Please start farmer awareness and report new cases early.",
     si: `LeptoWatch ${d}: ${monthName} සඳහා මී උණ ${lv}. වැසි දින ${rd} (සුපුරුදු ${rn})`
-      + (hasCases ? `, රෝගීන් ${c.cases_data_month} (සුපුරුදු ${cn})` : "") + ". ගොවි දැනුවත් කිරීම අරඹා නව රෝගීන් ඉක්මනින් වාර්තා කරන්න.",
+      + (hasCases ? `, රෝගීන් ${c.cases_data_month} (${usualText("සුපුරුදු")})` : "") + ". ගොවි දැනුවත් කිරීම අරඹා නව රෝගීන් ඉක්මනින් වාර්තා කරන්න.",
     ta: `LeptoWatch ${d}: ${monthName} எலிக்காய்ச்சல் ${lv}. மழை நாட்கள் ${rd} (வழக்கம் ${rn})`
-      + (hasCases ? `, நோயாளர்கள் ${c.cases_data_month} (வழக்கம் ${cn})` : "") + ". விவசாயிகள் விழிப்புணர்வைத் தொடங்கி புதிய நோயாளர்களை விரைவில் அறிவியுங்கள்.",
+      + (hasCases ? `, நோயாளர்கள் ${c.cases_data_month} (${usualText("வழக்கம்")})` : "") + ". விவசாயிகள் விழிப்புணர்வைத் தொடங்கி புதிய நோயாளர்களை விரைவில் அறிவியுங்கள்.",
   }[l];
 }
 
