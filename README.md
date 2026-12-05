@@ -291,6 +291,27 @@ were right 71.9% of the time (651 of 905) against 53.7% (74.5%, 626 of 840, befo
   2018+ against sharper **1.5× surges** (30.7% base rate), Warnings scored **49.3%** precision (**1.61×** lift,
   **35.8%** recall) at weeks 1–4 and **43.8%** (**1.36×** lift, **31.1%** recall) at weeks 5–8.
 
+**A high-confidence Warning tier (5 December 2026), not shown.** The team asked whether a Warning right 78–80% of the
+time is possible. `research/PREREG_high_confidence.md` (committed before the first run) fixed a second label inside the
+Warning for the clearest case rises: cases at least `ratio` × usual (1.4, 2.0, 2.5, 3.0) and at least `min_excess`
+above usual (0, 2, 3, 5), chosen on 2011–2017 by highest precision among tiers keeping at least 25% of Warnings
+(`research/high_confidence_test.py`, `data/high_confidence.json`). Held-out years had already been seen several times,
+so this is another look at them. The chosen tier (cases at least 5 above usual) scored 79.9% / 74.5% on development
+years but only:
+
+| Held-out 2018+, right when it fires | Weeks 1–4 | Weeks 5–8 |
+|---|---|---|
+| Warning, officer counts | 71.5% (1,180 of 1,651) | 64.9% (1,077 of 1,659) |
+| High-confidence tier, officer counts | 73.4% (898 of 1,223) | 65.5% (811 of 1,239) |
+| Warning, public reports only | 64.4% (920 of 1,429) | 61.5% (866 of 1,407) |
+| High-confidence tier, public reports only | 62.5% (637 of 1,019) | 59.2% (588 of 994) |
+
+It passed its pre-registered bar (better than the Warning at both leads with officer counts) by under 2 points, was
+worse with public reports, and no better against 1.5 × surges (49.1% against 49.3%). A fixed "5 cases above usual"
+also drifts with rising case counts: it covered 53% of Warnings on development years but 74% on held-out years. It is
+recorded and not shown on the dashboard; the existing High priority tier (71.9%) stays as it is. 78–80% was not
+reached by any honest route tried.
+
 With these sources, rain plus a clear rise in cases looks close to the ceiling.
 
 **Case study: Jaffna, December 2024** (`research/case_jaffna_2024.md`, `research/case_study.py`). A leptospirosis
