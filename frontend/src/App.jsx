@@ -1,16 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import AuthModal from "./components/AuthModal.jsx";
 import Footer from "./components/Footer.jsx";
 import { Loading } from "./components/bits.jsx";
 import { Icon } from "./icons.jsx";
-import { api, eightWeeks, fmt, fmtDay } from "./lib.js";
+import { api, eightWeeks, fmt, fmtDay, setApiPromptHandler } from "./lib.js";
 import { useRoute } from "./router.js";
 import { LANGS, dname, setLang, t, useLang } from "./i18n.js";
-import AboutPage from "./pages/AboutPage.jsx";
-import DistrictPage from "./pages/DistrictPage.jsx";
-import HistoryPage from "./pages/HistoryPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
-import MapPage from "./pages/MapPage.jsx";
+
+const AboutPage = lazy(() => import("./pages/AboutPage.jsx"));
+const DistrictPage = lazy(() => import("./pages/DistrictPage.jsx"));
+const HistoryPage = lazy(() => import("./pages/HistoryPage.jsx"));
+const MapPage = lazy(() => import("./pages/MapPage.jsx"));
 
 const NAV = [["home", "nav_home", "#/"], ["map", "nav_map", "#/map"], ["history", "nav_history", "#/history"], ["about", "nav_about", "#/about"]];
 
@@ -22,9 +24,26 @@ export default function App() {
   const [view, setView] = useState("w1");
   const [weekly, setWeekly] = useState(null);
   const [toast, setToast] = useState("");
+  const [modalReq, setModalReq] = useState(null);
+  const modalResolve = useRef(null);
   const cache = useRef({});
   const route = useRoute();
   const lang = useLang();
+
+  useEffect(() => {
+    setApiPromptHandler((req) => new Promise((resolve) => {
+      modalResolve.current = resolve;
+      setModalReq(req);
+    }));
+    return () => setApiPromptHandler(null);
+  }, []);
+
+  const resolveModal = (val) => {
+    setModalReq(null);
+    const fn = modalResolve.current;
+    modalResolve.current = null;
+    if (fn) fn(val);
+  };
 
   useEffect(() => {
     Promise.all([api("/api/summary"), api("/data/districts.geojson")])
@@ -82,14 +101,17 @@ export default function App() {
       {/* CSS fade-in, not AnimatePresence mode="wait": that could leave the new page stuck invisible after
           a reload or Back with framer-motion 11 on React 19. If the animation never runs, the page still shows. */}
       <div key={`${route.page}/${route.param || ""}`} className="page-in">
-        {route.page === "district" && route.param ? <DistrictPage name={route.param} {...shared} />
-          : page === "history" ? <HistoryPage {...shared} />
-            : page === "about" ? <AboutPage {...shared} />
-              : page === "map" ? <MapPage {...shared} />
-                : <HomePage {...shared} />}
+        <Suspense fallback={<Loading />}>
+          {route.page === "district" && route.param ? <DistrictPage name={route.param} {...shared} />
+            : page === "history" ? <HistoryPage {...shared} />
+              : page === "about" ? <AboutPage {...shared} />
+                : page === "map" ? <MapPage {...shared} />
+                  : <HomePage {...shared} />}
+        </Suspense>
       </div>
 
       <Footer summary={summary} />
+      <AuthModal req={modalReq} onResolve={resolveModal} />
 
       <AnimatePresence>
         {toast && (

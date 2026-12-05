@@ -4,8 +4,8 @@ import MapView from "../components/MapView.jsx";
 import Panel from "../components/Panel.jsx";
 import { Segmented } from "../components/bits.jsx";
 import { Icon } from "../icons.jsx";
-import { api, fmt } from "../lib.js";
-import { Counts, Legend, useTally } from "./MapPage.jsx";
+import { api, fmt, useTally } from "../lib.js";
+import { Counts, Legend } from "./MapPage.jsx";
 
 /** Replays what LeptoWatch would have said for any past month, checked against what happened. */
 export default function HistoryPage({ summary, geo }) {

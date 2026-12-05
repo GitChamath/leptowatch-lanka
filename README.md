@@ -9,9 +9,9 @@ against weeks 1–4 and weeks 5–8.
   **Normal**: neither. **Needs case count**: wetter than usual but no recent case count, so the officer is asked
   to enter one.
 - On 2018 onwards, held out while the rules were chosen on 2011–2017, a Warning was followed by more cases than
-  usual **74%** of the time in weeks 1 to 4 and **67%** in weeks 5 to 8 when the officer entered an
-  up-to-date count, and **66%** and **63%** using public reports alone, which go online about 8 weeks late.
-  By chance it would be 56%. Details under [How good it is](#how-good-it-is).
+  usual **72%** of the time in weeks 1 to 4 and **65%** in weeks 5 to 8 when the officer entered an
+  up-to-date count, and **64%** and **62%** using public reports alone, which go online about 8 weeks late.
+  By chance it would be 54%. Details under [How good it is](#how-good-it-is).
 - **A real outbreak, replayed.** In December 2024 leptospirosis killed at least five people in Jaffna after the
   monsoon floods. Replayed on only the data available each Saturday, with the officer's own counts, Jaffna was on
   Warning from 2 November, about six weeks before cases peaked ([case study](research/case_jaffna_2024.md)).
@@ -89,14 +89,14 @@ The dashboard shows each district's own record in its card and replays any past 
 
 | Held-out 2018+ | 1-month lead | 2-month lead |
 |---|---|---|
-| Months worse than normal anyway | 53% | 54% |
-| **Warning** right when it fires | **71%** (465 of 653) | **65%** (422 of 645) |
-| Rain signal alone | 58% | 58% |
+| Months worse than normal anyway | 53% | 53% |
+| **Warning** right when it fires | **72%** (467 of 651) | **65%** (420 of 642) |
+| Rain signal alone | 58% | 57% |
 | Case signal alone | 67% | 62% |
 
 What this means:
 
-- The Warning (rain and cases together) is the useful signal: 1.34× the base rate one month ahead, 1.22× two months ahead.
+- The Warning (rain and cases together) is the useful signal: 1.37× the base rate one month ahead, 1.23× two months ahead.
 - Rain alone is only a few points better than chance, so it is shown as a Watch.
 - The rain signal was stronger in 2011–2017 (lift 1.28 at two months) than since 2018 (1.07).
   The one-month Warning held up (69% → 71%); the two-month Warning weakened (71% → 65%). Both periods are reported.
@@ -215,11 +215,12 @@ would already have been online (`heldout_public` in `data/weekly_state.json`):
 
 | Held-out 2018+, Warning right when it fires | Weeks 1–4 | Weeks 5–8 |
 |---|---|---|
-| Officer's up-to-date count | **74.0%** (1,120 of 1,513) | **67.4%** (1,032 of 1,531) |
-| Public reports only, 8 weeks late | **65.6%** (870 of 1,326) | **63.2%** (843 of 1,333) |
-| Windows worse than normal anyway | 55.5% | 55.9% |
+| Officer's up-to-date count | **71.5%** (1,180 of 1,651) | **64.9%** (1,077 of 1,659) |
+| Public reports only, 8 weeks late | **64.4%** (920 of 1,429) | **61.5%** (866 of 1,407) |
+| Windows worse than normal anyway | 53.7% | 53.8% |
 
-These are the current figures, after the data-cleaning fix below (before it: 71.7% / 66.4% and 66.0% / 61.0%
+These are the current figures, after the year-end fix of 5 December 2026 (see below; before it: 74.0% / 67.4% and
+65.6% / 63.2% against 55.5%) and the data-cleaning fix below (before it: 71.7% / 66.4% and 66.0% / 61.0%
 against 54%). The site shows both rows. The rule itself is unchanged. Two changes to live use follow from this:
 
 - *Live outlook uses the latest public report when it is at most 10 weeks old* (`PUBLIC_MAX_AGE` = 70 days), exactly
@@ -236,6 +237,17 @@ against 54%). The site shows both rows. The rule itself is unchanged. Two change
   scores are unchanged. (Rain up with cases known and not up was right 47.3%, below chance, but changing the rule for
   that would be a choice made on held-out years, so it was not done.)
 
+**Year-end reports misread (correction, 5 December 2026).** The first three reports of 2026 (Vol 53 No 1–3) never
+reached the data correctly: No 1 names the case table on its contents page, so the reader stopped there, and No 2 and
+3 print their January dates as "2025", so they were filed a year early. That left a 30-day gap from 19 December 2025
+to 18 January 2026, so no district had a 12-month usual level after it, every live outlook was marked low
+confidence, and decisions that needed that year could not be scored. `wer.parse_pdf` now keeps looking past a page
+that only names the table, and `wer.fix_year` moves a week 1–5 report dated January of the year before its volume
+(unit test `test_january_report_printed_with_last_year`). The rule was not changed. About 900 more held-out decisions
+per distance can now be scored, and the scores went down: officer counts 74.0% / 67.4% to 71.5% / 64.9%, public
+reports 65.6% / 63.2% to 64.4% / 61.5%, against 53.7% by chance. The figures in this README are the corrected ones;
+dated notes elsewhere keep the figures of their day.
+
 **Data-cleaning fix (9 November 2026).** Year-to-date counts never fall, so the weekly engine drops misread
 reports. It used to drop every point below the highest one so far, so a single inflated misread (Kegalle read as
 1,418 on 13 September 2024, against 974 by 20 December) wiped out the rest of that district's year: 1,187 of 22,830
@@ -251,7 +263,8 @@ for the base rate (weeks 1–4) and 0.247 against 0.253 (weeks 5–8), with ever
 decisions within 10 points of what happened. It passes narrowly: it under-predicts the middle bands by up to about
 9 points, and its ranking skill is modest (AUC 0.66 and 0.58). Following the check, the dashboard now shows the
 percentage for weeks 1–4 and marks **High priority** Warnings (top 10% of 2011–2017 risk): on held-out years those
-were right 74.5% of the time (626 of 840) against 55.5%. Recorded under `ml` in `data/weekly_state.json`.
+were right 71.9% of the time (651 of 905) against 53.7% (74.5%, 626 of 840, before the year-end fix of 5 December
+2026); it still passes its calibration check, with AUC now 0.64 and 0.58. Recorded under `ml` in `data/weekly_state.json`.
 
 **Three more ideas, not adopted.** Same method each time: explore on 2011–2017, fix the choice in writing, run 2018+ once.
 
@@ -269,6 +282,14 @@ were right 74.5% of the time (626 of 840) against 55.5%. Recorded under `ml` in 
   (65.7% against 65.6%), so it had its one held-out run: it lost with officer counts (66.4% against 67.4%) and with
   public reports (62.8% against 63.4%), so it was not adopted (`data/weekly_lead2.json`). The dashboard shows one
   8-week outlook with both scores, not two views that could never differ.
+- *Watch rain quantile & low-case excess floor* (`research/PREREG_weekly_v3.md`, `research/weekly_v3.py`,
+  `data/weekly_v3.json`). Tested raising the 8-week rain bar (50th, 67th, 75th percentiles) to cut Watch alert
+  fatigue and requiring a minimum excess above usual (0, 2, 3, 4 cases) for a Warning on 2011–2017. Stricter bars
+  traded recall for precision (e.g., `min_excess=2` raised dev precision from 72.8% to 75.5% at 84% of current
+  recall; `q=0.75` cut the dev alert rate from 67.3% to 56.6% at 61% of current recall), falling short of the
+  pre-registered recall floors (85% / 70%), so the live rule stays unchanged. In a diagnostic check on held-out
+  2018+ against sharper **1.5× surges** (30.7% base rate), Warnings scored **49.3%** precision (**1.61×** lift,
+  **35.8%** recall) at weeks 1–4 and **43.8%** (**1.36×** lift, **31.1%** recall) at weeks 5–8.
 
 With these sources, rain plus a clear rise in cases looks close to the ceiling.
 
@@ -313,10 +334,10 @@ The earlier zone-level analysis (69% vs a 48% base rate) did not hold up at dist
 
 ## Known limits
 
-- **The Warning catches under half of bad months.** Precision is 71% one month ahead, but recall is 40%
-  (465 of the 1,174 above-normal months get a Warning). It is a signal to act on when it fires, not a safety net.
+- **The Warning catches under half of bad months.** Precision is 72% one month ahead, but recall is 39%
+  (467 of the 1,188 above-normal months get a Warning). It is a signal to act on when it fires, not a safety net.
 - **Most months carry some colour.** A Watch or Warning fires in 77% of held-out district-months
-  (1,706 of 2,218), at 59% precision against a 53% base rate. The Watch is deliberately sensitive because it
+  (1,737 of 2,263), at 59% precision against a 53% base rate. The Watch is deliberately sensitive because it
   costs little — it means "look at this" — but an officer who sees amber every month will stop looking. The
   Warning, at 29% of months, is the one meant to change a decision. Raising the rain threshold from the median
   to the upper third is the obvious next step and `research/feature_test.py` already supports testing it.
@@ -324,14 +345,20 @@ The earlier zone-level analysis (69% vs a 48% base rate) did not hold up at dist
   normal, so about half of all months qualify (53% base rate). That is the right target for "is this season
   turning" but it is not an outbreak threshold, and a 71% hit rate should be read against 53%, not against zero.
 - Public case reports go online about 8 weeks late, so without an officer's count the weekly outlook uses a
-  report up to 10 weeks old (with nothing that recent, a wetter-than-usual district shows "Needs case count"), and Warnings are right less often (66% / 63% instead of 74% / 67%).
+  report up to 10 weeks old (with nothing that recent, a wetter-than-usual district shows "Needs case count"), and Warnings are right less often (64% / 62% instead of 72% / 65%).
   In late 2026 reports have been going online 65 days or more after their week, so a single late report can still
   leave every district without a case count for a week or two.
 - Where a district usually has no cases at all at this time of year (its usual is 0, e.g. Mannar, Kilinochchi
   and Mullaitivu in November), "usual" is treated as unknown, in the back-test and live, so a count there cannot
-  make a Warning. A better small-number rule would need its own pre-registered test.
-  Officers can enter current counts on the dashboard (or via `POST /api/cases`, which has no login yet and
-  listens on 127.0.0.1 only) to get up-to-date outlooks.
+  make a Warning. A pre-registered test of an absolute threshold (`cases >= 2..5` when `usual == 0`;
+  `research/PREREG_zero_baseline.md`, `research/zero_baseline_test.py`, `data/zero_baseline.json`) selected `cases >= 2`
+  on 2011–2017 (76.8% precision, 43/56), which scored 62.8% (86/137, officer) and 64.4% (87/135, public) on 2018+
+  — just below the 65% adoption bar, so the live rule stays unchanged.
+  Officers can enter current counts on the dashboard (or via `POST /api/cases` and `POST /api/weekly_cases`). By
+  default the server binds to `127.0.0.1` in local open mode; setting `LW_OFFICER_TOKEN` or `LW_OFFICER_TOKENS`
+  (with optional `@District` scoping) enforces bearer/header authentication (`LW_HOST` refuses non-loopback binding
+  without tokens), logs every submission to `officer_audit` in SQLite (readable via `GET /api/audit`), and prompts
+  for outlier confirmation above 5× usual (hard cap 10,000).
 - When recent case history is missing, the live outlook estimates "normal" from the most recent 12 months
   available (within two years) and says so. The back-test never uses this fallback.
 - Leptospirosis is under-reported. Comparing each district with its own normal reduces the effect of

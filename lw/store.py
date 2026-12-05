@@ -32,6 +32,17 @@ CREATE TABLE IF NOT EXISTS officer_counts (
 CREATE TABLE IF NOT EXISTS runs (
     started_at TEXT, job TEXT, status TEXT, detail TEXT
 );
+CREATE TABLE IF NOT EXISTS officer_audit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    submitted_at TEXT NOT NULL,
+    endpoint TEXT NOT NULL,
+    district TEXT NOT NULL,
+    period TEXT NOT NULL,
+    cases INTEGER NOT NULL,
+    previous_cases INTEGER,
+    actor TEXT,
+    remote_addr TEXT
+);
 """
 
 
@@ -69,6 +80,14 @@ def upsert_officer(con, rows):
     con.executemany("INSERT OR REPLACE INTO officer_counts VALUES (?,?,?,?)", [(*r, now()) for r in rows])
 
 
+def log_audit(con, endpoint, district, period, cases, previous_cases=None, actor="local", remote_addr="127.0.0.1"):
+    con.execute(
+        "INSERT INTO officer_audit (submitted_at, endpoint, district, period, cases, previous_cases, actor, remote_addr) "
+        "VALUES (?,?,?,?,?,?,?,?)",
+        (now(), endpoint, district, period, cases, previous_cases, actor, remote_addr),
+    )
+
+
 def last_rain_date(con, district=None):
     q = "SELECT MAX(date) FROM rain_daily" + (" WHERE district=?" if district else "")
     return con.execute(q, (district,) if district else ()).fetchone()[0]
@@ -80,3 +99,10 @@ def last_report(con):
 
 def recent_runs(con, n=10):
     return [dict(r) for r in con.execute("SELECT * FROM runs ORDER BY started_at DESC LIMIT ?", (n,))]
+
+
+def recent_audit(con, n=50, district=None):
+    if district:
+        q = "SELECT * FROM officer_audit WHERE district=? ORDER BY id DESC LIMIT ?"
+        return [dict(r) for r in con.execute(q, (district, n))]
+    return [dict(r) for r in con.execute("SELECT * FROM officer_audit ORDER BY id DESC LIMIT ?", (n,))]

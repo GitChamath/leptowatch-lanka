@@ -75,7 +75,7 @@ def main():
             try:
                 parsed = wer.parse_pdf(wer.fetch(url))
                 if parsed and parsed[2]:
-                    store.upsert_reports(con, wer.to_rows(parsed, url, store.now()))
+                    store.upsert_reports(con, wer.to_rows(wer.fix_year(parsed, vol + 1973), url, store.now()))
                 else:
                     status = "no table"
             except Exception as e:                                    # keep going; it is logged

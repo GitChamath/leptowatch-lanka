@@ -3,23 +3,8 @@ import { motion } from "framer-motion";
 import MapView from "../components/MapView.jsx";
 import Panel from "../components/Panel.jsx";
 import { AnimatedNumber, Segmented } from "../components/bits.jsx";
-import { LEVEL, LEVELS, LEVEL_MEANING, SHOWN, fmt, fmtDay, levelColor, rainOnly, shownLevel, whenLabel } from "../lib.js";
+import { LEVEL, LEVELS, LEVEL_MEANING, SHOWN, fmt, fmtDay, levelColor, rainOnly, shownLevel, useTally, whenLabel } from "../lib.js";
 import { t } from "../i18n.js";
-
-/** Count of districts at each level, and the Warning/Watch districts in priority order. */
-export function useTally(summary, levelOf, keep = ALL) {
-  return useMemo(() => {
-    const tally = { warning: 0, watch: 0, needcount: 0, normal: 0 };
-    const rank = { warning: 0, watch: 1, needcount: 2 };
-    const names = summary ? Object.keys(summary.districts).filter(keep) : [];
-    names.forEach((n) => { const l = levelOf(n); if (l in tally) tally[l]++; });
-    const attention = names.filter((n) => levelOf(n) in rank)
-      .sort((a, b) => rank[levelOf(a)] - rank[levelOf(b)] || a.localeCompare(b))
-      .map((n) => ({ name: n, level: levelOf(n) }));
-    return { tally, attention };
-  }, [summary, levelOf, keep]);
-}
-const ALL = () => true;
 
 export function Counts({ tally, rainCount }) {
   return (

@@ -10,16 +10,21 @@ GET  /api/weekly               weekly rolling outlook (next 4 weeks and weeks 5-
 POST /api/weekly_cases         officer counts for the last 28 days: district,YYYY-MM-DD,cases -> weekly outlook recomputed
 POST /api/cases                officer counts as CSV lines: district,YYYY-MM,cases  -> alerts recomputed
 """
+import datetime as dt
+import hmac
 import json
+import os
 import re
+import sqlite3
 import threading
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import datetime as dt
-import sqlite3
-
 from . import config, engine, store, weekly
+
+MAX_CASES_HARD = 10_000
+OUTLIER_FACTOR = 5.0
+OUTLIER_FLOOR = 100
 
 WEB = config.ROOT / "web"
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -108,6 +113,60 @@ def parse_counts(text):
     return rows, errors
 
 
+def _configured_tokens():
+    """Parse LW_OFFICER_TOKEN or LW_OFFICER_TOKENS ('tok1:actor@District,tok2:admin').
+    Returns dict {token: (actor, allowed_district_or_None)}; empty dict means local open mode."""
+    tokens = {}
+    single = os.environ.get("LW_OFFICER_TOKEN", "").strip()
+    if single:
+        tokens[single] = ("officer", None)
+    raw = os.environ.get("LW_OFFICER_TOKENS", "").strip()
+    for item in (raw.split(",") if raw else []):
+        item = item.strip()
+        if not item:
+            continue
+        if ":" in item:
+            tok, meta = item.split(":", 1)
+            if "@" in meta:
+                actor, dist = meta.split("@", 1)
+                match = next((d for d in config.DISTRICTS if d.lower() == dist.strip().lower()), None)
+                tokens[tok.strip()] = (actor.strip() or "officer", match)
+            else:
+                tokens[tok.strip()] = (meta.strip() or "officer", None)
+        else:
+            tokens[item] = ("officer", None)
+    return tokens
+
+
+def _check_auth(headers):
+    """Verify bearer/officer token when tokens are configured (or fail closed if non-loopback)."""
+    tokens = _configured_tokens()
+    if not tokens:
+        return True, ("local", None), None
+    auth = headers.get("Authorization", "")
+    supplied = auth[7:].strip() if auth.lower().startswith("bearer ") else headers.get("X-Officer-Token", "").strip()
+    if not supplied:
+        return False, None, (401, "officer token required")
+    for expected, meta in tokens.items():
+        if hmac.compare_digest(supplied, expected):
+            return True, meta, None
+    return False, None, (403, "invalid officer token")
+
+
+def _plausibility_error(district, cases, confirm=False):
+    """Guard against accidental typos: hard cap + outlier check against district usual."""
+    if cases < 0 or cases > MAX_CASES_HARD:
+        return 400, f"{district}: cases must be between 0 and {MAX_CASES_HARD}"
+    if confirm:
+        return None
+    wrec = _weekly.get("districts", {}).get(district, {}).get("1")
+    normal = (wrec or {}).get("officer_normal") or (wrec or {}).get("cases_normal")
+    limit = max(OUTLIER_FLOOR, int(OUTLIER_FACTOR * normal)) if normal else 500
+    if cases > limit:
+        return 422, f"{district}: {cases} cases looks unusually high (threshold {limit}); resend with confirmation"
+    return None
+
+
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code, body, ctype="application/json"):
         data = body if isinstance(body, bytes) else json.dumps(body, separators=(",", ":")).encode()
@@ -115,6 +174,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
         self.end_headers()
         self.wfile.write(data)
 
@@ -139,7 +200,19 @@ class Handler(BaseHTTPRequestHandler):
             w = load_weekly()
             return self._send(200, w) if w else self._send(404, {"error": "no weekly outlook yet"})
         if path == "/api/status":
-            return self._send(200, {"data": _state["data"], "runs": _state.get("runs", [])})
+            return self._send(200, {"data": _state["data"], "runs": _state.get("runs", []),
+                                    "auth_required": bool(_configured_tokens())})
+        if path == "/api/audit":
+            if _configured_tokens():
+                ok, meta, err = _check_auth(self.headers)
+                if not ok:
+                    return self._send(err[0], {"error": err[1], "auth_required": True})
+                _, scoped = meta
+            else:
+                scoped = None
+            district = scoped or q.get("district", [None])[0]
+            with store.connect() as con:
+                return self._send(200, {"entries": store.recent_audit(con, district=district)})
         if path == "/readme":                      # technical README for specialists, as plain text
             return self._send(200, (config.ROOT / "README.md").read_bytes(), "text/plain; charset=utf-8")
         if path == "/data/districts.geojson":
@@ -151,23 +224,44 @@ class Handler(BaseHTTPRequestHandler):
         self._send(404, {"error": "not found"})
 
     def do_POST(self):
-        if self.path not in ("/api/cases", "/api/weekly_cases"):
+        url = urllib.parse.urlparse(self.path)
+        if url.path not in ("/api/cases", "/api/weekly_cases"):
             return self._send(404, {"error": "not found"})
+        ok, meta, err = _check_auth(self.headers)
+        if not ok:
+            return self._send(err[0], {"error": err[1], "auth_required": True})
         length = int(self.headers.get("Content-Length") or 0)
         if length > 100_000:
             return self._send(413, {"error": "too large"})
-        if self.path == "/api/weekly_cases":
-            return self._weekly_cases(self.rfile.read(length).decode("utf-8", "replace"))
-        rows, errors = parse_counts(self.rfile.read(length).decode("utf-8", "replace"))
+        q = urllib.parse.parse_qs(url.query)
+        confirm = self.headers.get("X-Confirm-Outlier") == "1" or q.get("confirm", ["0"])[0] == "1"
+        body = self.rfile.read(length).decode("utf-8", "replace")
+        actor, scoped_district = meta
+        remote = self.client_address[0] if self.client_address else "unknown"
+        if url.path == "/api/weekly_cases":
+            return self._weekly_cases(body, actor=actor, scoped_district=scoped_district,
+                                      confirm=confirm, remote=remote)
+        rows, errors = parse_counts(body)
         if errors or not rows:
             return self._send(400, {"error": "; ".join(errors) or "no rows"})
+        for month, district, cases in rows:
+            if scoped_district and district != scoped_district:
+                return self._send(403, {"error": f"token is scoped to {scoped_district}, not {district}"})
+            perr = _plausibility_error(district, cases, confirm=confirm)
+            if perr:
+                return self._send(perr[0], {"error": perr[1], "requires_confirm": perr[0] == 422})
         with store.connect() as con:
+            for month, district, cases in rows:
+                prev = con.execute("SELECT cases FROM officer_counts WHERE month=? AND district=?",
+                                   (month, district)).fetchone()
+                store.log_audit(con, "/api/cases", district, month, cases,
+                                prev["cases"] if prev else None, actor=actor, remote_addr=remote)
             store.upsert_officer(con, rows)
-            store.log_run(con, "officer_counts", "ok", f"{len(rows)} rows")
+            store.log_run(con, "officer_counts", "ok", f"{len(rows)} rows ({actor})")
         rebuild()
         self._send(200, {"saved": len(rows)})
 
-    def _weekly_cases(self, text):
+    def _weekly_cases(self, text, actor="local", scoped_district=None, confirm=False, remote="127.0.0.1"):
         rows, errors = [], []
         for n, line in enumerate(text.strip().splitlines(), 1):
             parts = [p.strip() for p in line.split(",")]
@@ -184,15 +278,24 @@ class Handler(BaseHTTPRequestHandler):
                 errors.append(f"line {n}: date must be YYYY-MM-DD")
             elif not parts[2].isdigit():
                 errors.append(f"line {n}: cases must be a whole number")
+            elif scoped_district and district != scoped_district:
+                return self._send(403, {"error": f"token is scoped to {scoped_district}, not {district}"})
             else:
-                rows.append((day.isoformat(), district, int(parts[2]), store.now()))
+                cases = int(parts[2])
+                perr = _plausibility_error(district, cases, confirm=confirm)
+                if perr:
+                    return self._send(perr[0], {"error": perr[1], "requires_confirm": perr[0] == 422})
+                rows.append((day.isoformat(), district, cases, store.now()))
         if errors or not rows:
             return self._send(400, {"error": "; ".join(errors) or "no rows"})
-        con = sqlite3.connect(config.DB_PATH)
-        con.execute(weekly.OFFICER_SCHEMA)
-        con.executemany("INSERT OR REPLACE INTO officer_weekly VALUES (?,?,?,?)", rows)
-        con.commit()
-        con.close()
+        with store.connect() as con:
+            con.execute(weekly.OFFICER_SCHEMA)
+            for end_date, district, cases, _ in rows:
+                prev = con.execute("SELECT cases FROM officer_weekly WHERE end_date=? AND district=?",
+                                   (end_date, district)).fetchone()
+                store.log_audit(con, "/api/weekly_cases", district, end_date, cases,
+                                prev["cases"] if prev else None, actor=actor, remote_addr=remote)
+            con.executemany("INSERT OR REPLACE INTO officer_weekly VALUES (?,?,?,?)", rows)
         rebuild_weekly()
         self._send(200, {"saved": len(rows)})
 
@@ -200,8 +303,12 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-def serve(port=8000):
+def serve(port=8000, host=None):
+    host = host or os.environ.get("LW_HOST", "127.0.0.1")
+    if host not in ("127.0.0.1", "localhost", "::1") and not _configured_tokens():
+        raise RuntimeError("Refusing to bind non-loopback host without LW_OFFICER_TOKEN or LW_OFFICER_TOKENS set")
     load_state()
-    httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print(f"LeptoWatch running at http://127.0.0.1:{port}")
+    load_weekly()
+    httpd = ThreadingHTTPServer((host, port), Handler)
+    print(f"LeptoWatch running at http://{host}:{port}")
     httpd.serve_forever()

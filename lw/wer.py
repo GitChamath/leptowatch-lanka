@@ -83,8 +83,19 @@ def parse_pdf(data):
     for page in PdfReader(io.BytesIO(data)).pages:
         text = page.extract_text() or ""
         if TABLE.search(text) and "Week" in text:
-            return parse_table_text(text)
+            parsed = parse_table_text(text)
+            if parsed and parsed[2]:          # the contents page names the table too (Vol 53 No 1): keep looking
+                return parsed
     return None
+
+
+def fix_year(parsed, year):
+    """Some January reports print the previous year (Vol 53 No 2 and 3 say "Jan 2025"): a week 1-5 report in a
+    volume for `year` that is dated January of the year before is moved to `year`."""
+    week_end, week, counts, national = parsed
+    if week_end.year == year - 1 and week_end.month == 1 and week and week <= 5:
+        week_end = week_end.replace(year=year)
+    return week_end, week, counts, national
 
 
 def to_rows(parsed, source, fetched_at):
@@ -148,7 +159,7 @@ def collect(con, year, known_sources, log=print):
             log(f"skip {url}: {e}")
             continue
         if parsed and parsed[2]:
-            upsert_reports(con, to_rows(parsed, url, now()))
+            upsert_reports(con, to_rows(fix_year(parsed, year), url, now()))
             added += 1
         time.sleep(1)
     return origin, added

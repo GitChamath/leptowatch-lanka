@@ -20,7 +20,18 @@ export default function MapView({ geo, levelOf, selected, onSelect, softOf = () 
     setHover({ name, x: e.clientX - r.left, y: e.clientY - r.top });
   };
   const sel = shapes.find((s) => s.name === selected);
-  const labelled = shapes.filter((s) => s.name === selected || levelOf(s.name) === "warning");
+  const textOf = (s) => (levelOf(s.name) === "warning" ? `⚠ ${s.name}` : s.name);
+  // labels sit on district centroids; where two would overlap (Mannar and Vavuniya), the lower one moves down a line
+  const labelled = shapes.filter((s) => s.name === selected || levelOf(s.name) === "warning")
+    .sort((a, b) => a.c[1] - b.c[1])
+    .reduce((placed, s) => {
+      const w = textOf(s).length * 4.4;
+      let y = s.c[1] + 2.5;
+      for (const p of placed) {
+        if (Math.abs(p.x - s.c[0]) < (w + p.w) / 2 && Math.abs(p.y - y) < 8.5) y = p.y + 8.5;
+      }
+      return [...placed, { ...s, x: s.c[0], y, w }];
+    }, []);
 
   return (
     <div className="mapwrap" ref={box}>
@@ -95,10 +106,10 @@ export default function MapView({ geo, levelOf, selected, onSelect, softOf = () 
 
         <AnimatePresence>
           {labelled.map((s) => (
-            <motion.text key={`lbl-${s.name}`} x={s.c[0]} y={s.c[1] + 2.5} className="label"
+            <motion.text key={`lbl-${s.name}`} x={s.x} y={s.y} className="label"
               initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}>
-              {levelOf(s.name) === "warning" ? `⚠ ${s.name}` : s.name}
+              {textOf(s)}
             </motion.text>
           ))}
         </AnimatePresence>

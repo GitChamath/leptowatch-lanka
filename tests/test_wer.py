@@ -67,6 +67,14 @@ class ParseTable(unittest.TestCase):
     def test_page_without_table(self):
         self.assertIsNone(wer.parse_table_text("Influenza surveillance summary"))
 
+    def test_january_report_printed_with_last_year(self):
+        # Vol 53 No 2 (2026) prints "Jan 2025" for its first week
+        fixed = wer.fix_year((dt.date(2025, 1, 4), 1, {"Colombo": 5}, 40), 2026)
+        self.assertEqual(fixed[0], dt.date(2026, 1, 4))
+        # a real late-December week 52 is left alone
+        kept = wer.fix_year((dt.date(2025, 12, 26), 52, {"Colombo": 900}, 9000), 2026)
+        self.assertEqual(kept[0], dt.date(2025, 12, 26))
+
 
 if __name__ == "__main__":
     unittest.main()

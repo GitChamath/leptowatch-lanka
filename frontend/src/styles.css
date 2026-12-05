@@ -598,3 +598,13 @@ html:lang(si) body, html:lang(ta) body { line-height: 1.65; }
 /* the logo is the way back to Home */
 .appbar .brand { cursor: pointer; border-radius: 12px; transition: opacity 0.15s; }
 .appbar .brand:hover { opacity: 0.85; }
+
+/* ---------- auth / outlier confirmation modal ---------- */
+.modal-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px;
+  background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); }
+.modal-card { width: min(400px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px 22px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25); display: grid; gap: 12px; }
+.modal-card h3 { margin: 0; font-family: var(--serif); font-size: 19px; }
+.modal-card p { margin: 0; }
+.modal-card input { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 14px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }

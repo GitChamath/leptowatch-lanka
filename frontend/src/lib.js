@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { MONTH_NAMES, byLang, getLang, t } from "./i18n.js";
 
 const monthName = (m) => (MONTH_NAMES[getLang()] || MONTH_NAMES.en)[+m.slice(5) - 1];
@@ -161,10 +162,61 @@ export function centroidOf(geom) {
   return best;
 }
 
+const ALL = () => true;
+
+/** Count of districts at each level, and the Warning/Watch districts in priority order. */
+export function useTally(summary, levelOf, keep = ALL) {
+  return useMemo(() => {
+    const tally = { warning: 0, watch: 0, needcount: 0, normal: 0 };
+    const rank = { warning: 0, watch: 1, needcount: 2 };
+    const names = summary ? Object.keys(summary.districts).filter(keep) : [];
+    names.forEach((n) => { const l = levelOf(n); if (l in tally) tally[l]++; });
+    const attention = names.filter((n) => levelOf(n) in rank)
+      .sort((a, b) => rank[levelOf(a)] - rank[levelOf(b)] || a.localeCompare(b))
+      .map((n) => ({ name: n, level: levelOf(n) }));
+    return { tally, attention };
+  }, [summary, levelOf, keep]);
+}
+
 /* ---------- API ---------- */
-export async function api(url, opts) {
-  const r = await fetch(url, opts);
-  const body = await r.json();
+const TOKEN_KEY = "lw-officer-token";
+let promptHandler = null;
+
+export function setApiPromptHandler(fn) {
+  promptHandler = fn;
+}
+
+export async function api(url, opts = {}) {
+  const send = async (extraHeaders = {}) => {
+    const headers = { ...(opts.headers || {}), ...extraHeaders };
+    try {
+      const tok = sessionStorage.getItem(TOKEN_KEY);
+      if (tok && opts.method === "POST") headers["X-Officer-Token"] = tok;
+    } catch { /* storage blocked */ }
+    const r = await fetch(url, { ...opts, headers });
+    const body = await r.json();
+    return { r, body };
+  };
+
+  let { r, body } = await send();
+  if (!r.ok && (r.status === 401 || r.status === 403) && body.auth_required && typeof window !== "undefined") {
+    const entered = promptHandler
+      ? await promptHandler({ kind: "auth" })
+      : window.prompt("Enter officer token to submit district counts:");
+    if (entered != null && String(entered).trim()) {
+      const tok = String(entered).trim();
+      try { sessionStorage.setItem(TOKEN_KEY, tok); } catch { /* ignore */ }
+      ({ r, body } = await send({ "X-Officer-Token": tok }));
+    }
+  }
+  if (!r.ok && r.status === 422 && body.requires_confirm && typeof window !== "undefined") {
+    const ok = promptHandler
+      ? await promptHandler({ kind: "confirm", message: body.error })
+      : window.confirm(`${body.error}\n\nSubmit this count anyway?`);
+    if (ok) {
+      ({ r, body } = await send({ "X-Confirm-Outlier": "1" }));
+    }
+  }
   if (!r.ok) throw new Error(body.error || r.statusText);
   return body;
 }
