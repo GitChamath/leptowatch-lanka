@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import MapView from "../components/MapView.jsx";
 import Panel from "../components/Panel.jsx";
 import { AnimatedNumber, Segmented } from "../components/bits.jsx";
-import { LEVEL, LEVELS, LEVEL_MEANING, SHOWN, fmt, fmtDay, levelColor, rainOnly, shownLevel, useTally, whenLabel } from "../lib.js";
+import { LEVEL, LEVELS, LEVEL_MEANING, RAIN_BUCKETS, SHOWN, fmt, fmtDay, levelColor, rainColor, rainOnly, shownLevel, useTally, whenLabel } from "../lib.js";
 import { t } from "../i18n.js";
 
 export function Counts({ tally, rainCount }) {
@@ -33,6 +33,19 @@ export function Legend({ soft = false }) {
   );
 }
 
+/** Rain layer key: five steps of extra rainy days over the last 8 weeks. */
+export function RainLegend() {
+  return (
+    <div className="legend glass rain-legend">
+      <strong>{t("rain_title")}</strong>
+      {RAIN_BUCKETS.map((b) => (
+        <span key={b}><i className="key" style={{ background: rainColor(b) }} /><b>{t(`rain_b${b}`)}</b></span>
+      ))}
+      <em>{t("rain_note")}</em>
+    </div>
+  );
+}
+
 /** The record behind a map view: weekly ("w1", the 8-week outlook) or monthly ("1", "2"). */
 const recordOf = (summary, weekly, view, n) => (view.startsWith("w")
   ? weekly?.districts?.[n]?.[view.slice(1)] : summary.districts?.[n]?.current?.[view]);
@@ -46,6 +59,7 @@ export default function MapPage({ summary, geo, view, onView, weekly, getDistric
   const lag = view;
   const [selected, setSelected] = useState(null);
   const [detail, setDetail] = useState(null);
+  const [layer, setLayer] = useState("alerts");
 
   useEffect(() => {
     if (!selected) { setDetail(null); return; }
@@ -61,6 +75,7 @@ export default function MapPage({ summary, geo, view, onView, weekly, getDistric
     return soft ? shownLevel(c) : c?.level || "nodata";
   }, [summary, weekly, view, soft]);
   const { tally, attention: byLevel } = useTally(summary, levelOf);
+  const rainOf = useCallback((n) => recordOf(summary, weekly, view, n), [summary, weekly, view]);
   const softOf = useCallback((n) => soft && rainOnly(recordOf(summary, weekly, view, n)), [soft, summary, weekly, view]);
   const rainCount = useMemo(() => Object.keys(summary.districts).filter(softOf).length, [summary, softOf]);
   const attention = useMemo(() => byLevel
@@ -79,13 +94,16 @@ export default function MapPage({ summary, geo, view, onView, weekly, getDistric
     <>
       <div className="toolbar">
         <Segmented label="Forecast" value={view} onChange={onView} options={viewOptions(summary, weekly)} />
+        <Segmented label={t("layer_label")} value={layer} onChange={setLayer}
+          options={[["alerts", t("layer_alerts")], ["rain", t("layer_rain")]]} />
         <Counts tally={tally} rainCount={rainCount} />
       </div>
       <main className="layout">
-        <motion.section className="mapcard pop-in" style={{ animationDelay: "0.1s" }}>
-          <Legend soft={soft} />
+        <motion.section className={`mapcard pop-in ${layer === "rain" ? "overcast" : ""}`} style={{ animationDelay: "0.1s" }}>
+          {layer === "rain" ? <RainLegend /> : <Legend soft={soft} />}
           <div className="map-area">
-            <MapView geo={geo} levelOf={levelOf} softOf={softOf} selected={selected} onSelect={select} />
+            <MapView geo={geo} levelOf={levelOf} softOf={softOf} selected={selected} onSelect={select}
+              layer={layer} rainOf={rainOf} scope={view} />
           </div>
           <Panel selected={selected} detail={detail} mode="outlook" lag={lag} tally={tally}
             weeklyRec={selected && view.startsWith("w") ? recordOf(summary, weekly, view, selected) : null}

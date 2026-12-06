@@ -4,7 +4,7 @@ import AuthModal from "./components/AuthModal.jsx";
 import Footer from "./components/Footer.jsx";
 import { Loading } from "./components/bits.jsx";
 import { Icon } from "./icons.jsx";
-import { api, eightWeeks, fmt, fmtDay, setApiPromptHandler } from "./lib.js";
+import { LEVEL, api, eightWeeks, fmt, fmtDay, setApiPromptHandler, shownLevel } from "./lib.js";
 import { useRoute } from "./router.js";
 import { LANGS, dname, setLang, t, useLang } from "./i18n.js";
 import HomePage from "./pages/HomePage.jsx";
@@ -59,16 +59,26 @@ export default function App() {
   const saveCount = async (district, month, value) => {
     await api("/api/cases", { method: "POST", body: `${district},${month},${value}` });
     cache.current = {};
-    setSummary(await api("/api/summary"));
-    setToast(t("toast_saved", { district: dname(district), month: fmt(month) }));
-    setTimeout(() => setToast(""), 3200);
+    const before = summary?.districts?.[district]?.current?.[lag]?.level;
+    const next = await api("/api/summary");
+    setSummary(next);
+    showSaved(district, fmt(month), before, next?.districts?.[district]?.current?.[lag]?.level);
+  };
+
+  /** Saved toast; when the alert moved, say so (the map ripples the district at the same time). */
+  const showSaved = (district, when, from, to) => {
+    const saved = t("toast_saved", { district: dname(district), month: when });
+    setToast(from && to && from !== to && from !== "nodata"
+      ? `${saved}. ${t("moved", { district: dname(district), from: LEVEL[from], to: LEVEL[to] })}` : saved);
+    setTimeout(() => setToast(""), from !== to ? 5200 : 3200);
   };
 
   const saveWeekly = async (district, end, value) => {
     await api("/api/weekly_cases", { method: "POST", body: `${district},${end},${value}` });
-    setWeekly(eightWeeks(await api("/api/weekly")));
-    setToast(t("toast_saved", { district: dname(district), month: fmtDay(end) }));
-    setTimeout(() => setToast(""), 3200);
+    const before = shownLevel(weekly?.districts?.[district]?.["1"]);
+    const next = eightWeeks(await api("/api/weekly"));
+    setWeekly(next);
+    showSaved(district, fmtDay(end), before, shownLevel(next?.districts?.[district]?.["1"]));
   };
   const onView = (v) => { setView(v); if (!v.startsWith("w")) setLag(v); };
 

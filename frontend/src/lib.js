@@ -146,6 +146,15 @@ export const PROVINCE = {
 const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 export const levelColor = (lv) => cssVar(COLOR_VAR[lv] || "--nodata");
 
+/* ---------- rain layer: rainy days in the last 8 weeks against the usual for those weeks ---------- */
+export const RAIN_BUCKETS = [0, 1, 2, 3, 4];
+/** Extra rainy days over usual, or null when the record has no rain. */
+export const rainExtra = (c) => (c?.rainy_days == null || c?.rainy_days_normal == null ? null
+  : c.rainy_days - Math.round(c.rainy_days_normal));
+/** 0 fewer than usual, 1 about usual (0–1 more), 2: 2–4 more, 3: 5–7 more, 4: 8 or more. */
+export const rainBucket = (extra) => (extra == null ? null : extra < 0 ? 0 : extra <= 1 ? 1 : extra <= 4 ? 2 : extra <= 7 ? 3 : 4);
+export const rainColor = (b) => (b == null ? cssVar("--nodata") : cssVar(`--rain-${b}`));
+
 /* ---------- map geometry ---------- */
 const project = ([lon, lat]) => [(lon - 79.5) * 95 + 4, (9.95 - lat) * 95 + 4];
 

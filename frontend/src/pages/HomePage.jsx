@@ -146,6 +146,26 @@ const TEXT = {
   },
 };
 
+/** One outlook period: a bar showing the share of districts at each level, then the counts with their names. */
+function SnapRow({ when, sub, c, levels }) {
+  const total = levels.reduce((n, l) => n + (c[l] || 0), 0) || 1;
+  return (
+    <a className="snap-row" href="#/map">
+      <span className="snap-when"><b>{when}</b><span>{sub}</span></span>
+      <span className="snap-bar" aria-hidden="true">
+        {levels.filter((l) => c[l] > 0).map((l) => (
+          <i key={l} style={{ width: `${(c[l] / total) * 100}%`, background: levelColor(l) }} />
+        ))}
+      </span>
+      <span className="snap-counts">
+        {levels.map((l) => (
+          <span key={l} className="snap-count"><b>{c[l]}</b><small><i className="key" style={{ background: levelColor(l) }} />{LEVEL[l]}</small></span>
+        ))}
+      </span>
+    </a>
+  );
+}
+
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
 const pct = (x) => (x == null ? "—" : Math.round(x * 100));
 
@@ -175,7 +195,7 @@ export default function HomePage({ summary, weekly }) {
           <p className="lead">{T.lead}</p>
           <div className="home-ctas">
             <motion.a className="btn big" href="#/map" whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}>
-              {T.cta_map} <span aria-hidden="true">→</span>
+              {T.cta_map}
             </motion.a>
             <a className="btn ghost big" href="#/history">{t("nav_history")}</a>
             <a className="btn ghost big" href="#/about">{T.cta_how}</a>
@@ -188,30 +208,14 @@ export default function HomePage({ summary, weekly }) {
             const c = { warning: 0, watch: 0, needcount: 0, normal: 0 };
             Object.values(weekly.districts).forEach((x) => { const l = shownLevel(x[lead]); if (l in c) c[l]++; });
             return (
-              <a key={lead} className="snap-row" href="#/map">
-                <span className="snap-when"><b>{t("wk_8")}</b>
-                  <span>{first ? t("wk_range", { from: fmtDay(first.target_from), to: fmtDay(first.target_end) }) : ""}</span></span>
-                <span className="snap-counts">
-                  {SHOWN.filter((l) => l !== "needcount" || c[l] > 0).map((l) => (
-                    <span key={l} title={LEVEL[l]}><i className="key" style={{ background: levelColor(l) }} />{c[l]}</span>
-                  ))}
-                </span>
-              </a>
+              <SnapRow key={lead} when={t("wk_8")} c={c}
+                sub={first ? t("wk_range", { from: fmtDay(first.target_from), to: fmtDay(first.target_end) }) : ""}
+                levels={SHOWN.filter((l) => l !== "needcount" || c[l] > 0)} />
             );
           })}
-          {!weekly && summary.horizon.map((m, i) => {
-            const c = tally(String(i + 1));
-            return (
-              <a key={m} className="snap-row" href="#/map">
-                <span className="snap-when"><b>{fmt(m)}</b><span>{whenLabel(m)}</span></span>
-                <span className="snap-counts">
-                  {LEVELS.map((l) => (
-                    <span key={l} title={LEVEL[l]}><i className="key" style={{ background: levelColor(l) }} />{c[l]}</span>
-                  ))}
-                </span>
-              </a>
-            );
-          })}
+          {!weekly && summary.horizon.map((m, i) => (
+            <SnapRow key={m} when={fmt(m)} sub={whenLabel(m)} c={tally(String(i + 1))} levels={LEVELS} />
+          ))}
         </aside>
       </motion.section>
 
