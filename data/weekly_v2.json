@@ -36,34 +36,34 @@
      }
     },
     "heldout": {
-     "months": 6526,
-     "base_rate": 0.555,
+     "months": 7479,
+     "base_rate": 0.535,
      "warning": {
-      "alerts": 1982,
-      "correct": 1398,
-      "precision": 0.705,
-      "recall": 0.386,
-      "lift": 1.27
+      "alerts": 2216,
+      "correct": 1492,
+      "precision": 0.673,
+      "recall": 0.373,
+      "lift": 1.26
      },
      "any_alert": {
-      "alerts": 5131,
-      "correct": 3161,
-      "precision": 0.616,
-      "recall": 0.873,
+      "alerts": 5848,
+      "correct": 3479,
+      "precision": 0.595,
+      "recall": 0.869,
       "lift": 1.11
      },
      "rain_only_rule": {
-      "alerts": 3673,
-      "correct": 2256,
-      "precision": 0.614,
-      "recall": 0.623,
-      "lift": 1.11
+      "alerts": 4224,
+      "correct": 2487,
+      "precision": 0.589,
+      "recall": 0.621,
+      "lift": 1.1
      },
      "cases_only_rule": {
-      "alerts": 3440,
-      "correct": 2303,
-      "precision": 0.669,
-      "recall": 0.636,
+      "alerts": 3840,
+      "correct": 2484,
+      "precision": 0.647,
+      "recall": 0.62,
       "lift": 1.21
      }
     }
@@ -102,34 +102,34 @@
      }
     },
     "heldout": {
-     "months": 6441,
-     "base_rate": 0.559,
+     "months": 7319,
+     "base_rate": 0.538,
      "warning": {
-      "alerts": 2010,
-      "correct": 1304,
-      "precision": 0.649,
-      "recall": 0.362,
-      "lift": 1.16
+      "alerts": 2209,
+      "correct": 1363,
+      "precision": 0.617,
+      "recall": 0.346,
+      "lift": 1.15
      },
      "any_alert": {
-      "alerts": 5148,
-      "correct": 3030,
-      "precision": 0.589,
-      "recall": 0.842,
-      "lift": 1.05
+      "alerts": 5761,
+      "correct": 3272,
+      "precision": 0.568,
+      "recall": 0.831,
+      "lift": 1.06
      },
      "rain_only_rule": {
-      "alerts": 3728,
-      "correct": 2216,
-      "precision": 0.594,
-      "recall": 0.616,
+      "alerts": 4154,
+      "correct": 2363,
+      "precision": 0.569,
+      "recall": 0.6,
       "lift": 1.06
      },
      "cases_only_rule": {
-      "alerts": 3430,
-      "correct": 2118,
-      "precision": 0.617,
-      "recall": 0.588,
+      "alerts": 3816,
+      "correct": 2272,
+      "precision": 0.595,
+      "recall": 0.577,
       "lift": 1.11
      }
     }
@@ -170,34 +170,34 @@
      }
     },
     "heldout": {
-     "months": 6526,
-     "base_rate": 0.555,
+     "months": 7479,
+     "base_rate": 0.535,
      "warning": {
-      "alerts": 2311,
-      "correct": 1613,
-      "precision": 0.698,
-      "recall": 0.445,
-      "lift": 1.26
+      "alerts": 2588,
+      "correct": 1731,
+      "precision": 0.669,
+      "recall": 0.432,
+      "lift": 1.25
      },
      "any_alert": {
-      "alerts": 5242,
-      "correct": 3171,
-      "precision": 0.605,
-      "recall": 0.875,
+      "alerts": 5947,
+      "correct": 3467,
+      "precision": 0.583,
+      "recall": 0.866,
       "lift": 1.09
      },
      "rain_only_rule": {
-      "alerts": 4128,
-      "correct": 2492,
-      "precision": 0.604,
-      "recall": 0.688,
-      "lift": 1.09
+      "alerts": 4711,
+      "correct": 2725,
+      "precision": 0.578,
+      "recall": 0.681,
+      "lift": 1.08
      },
      "cases_only_rule": {
-      "alerts": 3440,
-      "correct": 2303,
-      "precision": 0.669,
-      "recall": 0.636,
+      "alerts": 3840,
+      "correct": 2484,
+      "precision": 0.647,
+      "recall": 0.62,
       "lift": 1.21
      }
     }
@@ -236,34 +236,34 @@
      }
     },
     "heldout": {
-     "months": 6441,
-     "base_rate": 0.559,
+     "months": 7319,
+     "base_rate": 0.538,
      "warning": {
-      "alerts": 2332,
-      "correct": 1512,
-      "precision": 0.648,
-      "recall": 0.42,
-      "lift": 1.16
+      "alerts": 2595,
+      "correct": 1606,
+      "precision": 0.619,
+      "recall": 0.408,
+      "lift": 1.15
      },
      "any_alert": {
-      "alerts": 5233,
-      "correct": 3068,
-      "precision": 0.586,
-      "recall": 0.852,
+      "alerts": 5890,
+      "correct": 3334,
+      "precision": 0.566,
+      "recall": 0.847,
       "lift": 1.05
      },
      "rain_only_rule": {
-      "alerts": 4150,
-      "correct": 2471,
-      "precision": 0.595,
-      "recall": 0.687,
-      "lift": 1.07
+      "alerts": 4685,
+      "correct": 2678,
+      "precision": 0.572,
+      "recall": 0.68,
+      "lift": 1.06
      },
      "cases_only_rule": {
-      "alerts": 3430,
-      "correct": 2118,
-      "precision": 0.617,
-      "recall": 0.588,
+      "alerts": 3816,
+      "correct": 2272,
+      "precision": 0.595,
+      "recall": 0.577,
       "lift": 1.11
      }
     }
@@ -304,34 +304,34 @@
      }
     },
     "heldout": {
-     "months": 6526,
-     "base_rate": 0.555,
+     "months": 7479,
+     "base_rate": 0.535,
      "warning": {
-      "alerts": 1511,
-      "correct": 1119,
-      "precision": 0.741,
-      "recall": 0.309,
-      "lift": 1.33
+      "alerts": 1655,
+      "correct": 1184,
+      "precision": 0.715,
+      "recall": 0.296,
+      "lift": 1.34
      },
      "any_alert": {
-      "alerts": 5242,
-      "correct": 3171,
-      "precision": 0.605,
-      "recall": 0.875,
+      "alerts": 5947,
+      "correct": 3467,
+      "precision": 0.583,
+      "recall": 0.866,
       "lift": 1.09
      },
      "rain_only_rule": {
-      "alerts": 4128,
-      "correct": 2492,
-      "precision": 0.604,
-      "recall": 0.688,
-      "lift": 1.09
+      "alerts": 4711,
+      "correct": 2725,
+      "precision": 0.578,
+      "recall": 0.681,
+      "lift": 1.08
      },
      "cases_only_rule": {
-      "alerts": 3440,
-      "correct": 2303,
-      "precision": 0.669,
-      "recall": 0.636,
+      "alerts": 3840,
+      "correct": 2484,
+      "precision": 0.647,
+      "recall": 0.62,
       "lift": 1.21
      }
     }
@@ -370,34 +370,34 @@
      }
     },
     "heldout": {
-     "months": 6441,
-     "base_rate": 0.559,
+     "months": 7319,
+     "base_rate": 0.538,
      "warning": {
-      "alerts": 1531,
-      "correct": 1031,
-      "precision": 0.673,
-      "recall": 0.286,
-      "lift": 1.21
+      "alerts": 1663,
+      "correct": 1077,
+      "precision": 0.648,
+      "recall": 0.274,
+      "lift": 1.2
      },
      "any_alert": {
-      "alerts": 5233,
-      "correct": 3068,
-      "precision": 0.586,
-      "recall": 0.852,
+      "alerts": 5890,
+      "correct": 3334,
+      "precision": 0.566,
+      "recall": 0.847,
       "lift": 1.05
      },
      "rain_only_rule": {
-      "alerts": 4150,
-      "correct": 2471,
-      "precision": 0.595,
-      "recall": 0.687,
-      "lift": 1.07
+      "alerts": 4685,
+      "correct": 2678,
+      "precision": 0.572,
+      "recall": 0.68,
+      "lift": 1.06
      },
      "cases_only_rule": {
-      "alerts": 3430,
-      "correct": 2118,
-      "precision": 0.617,
-      "recall": 0.588,
+      "alerts": 3816,
+      "correct": 2272,
+      "precision": 0.595,
+      "recall": 0.577,
       "lift": 1.11
      }
     }

@@ -31,43 +31,43 @@
      }
     }
    ],
-   "alerts_k": 653,
-   "test_months": 2218,
+   "alerts_k": 651,
+   "test_months": 2263,
    "versions": {
     "frozen, current features": {
-     "auc": 0.701,
-     "brier": 0.2192,
-     "brier_base_rate": 0.2506,
+     "auc": 0.703,
+     "brier": 0.2188,
+     "brier_base_rate": 0.2505,
      "passed": true,
-     "precision_at_k": 0.724,
-     "ece": 0.02,
+     "precision_at_k": 0.728,
+     "ece": 0.022,
      "clears_bar": false
     },
     "yearly, current features": {
-     "auc": 0.697,
-     "brier": 0.2201,
-     "brier_base_rate": 0.2506,
-     "passed": false,
-     "precision_at_k": 0.714,
-     "ece": 0.019,
+     "auc": 0.699,
+     "brier": 0.22,
+     "brier_base_rate": 0.2505,
+     "passed": true,
+     "precision_at_k": 0.72,
+     "ece": 0.013,
      "clears_bar": false
     },
     "frozen, selected features": {
-     "auc": 0.7,
-     "brier": 0.2195,
-     "brier_base_rate": 0.2506,
+     "auc": 0.702,
+     "brier": 0.2193,
+     "brier_base_rate": 0.2505,
      "passed": true,
-     "precision_at_k": 0.721,
-     "ece": 0.025,
+     "precision_at_k": 0.728,
+     "ece": 0.022,
      "clears_bar": false
     },
     "yearly, selected features": {
-     "auc": 0.697,
+     "auc": 0.699,
      "brier": 0.2202,
-     "brier_base_rate": 0.2506,
-     "passed": false,
-     "precision_at_k": 0.714,
-     "ece": 0.021,
+     "brier_base_rate": 0.2505,
+     "passed": true,
+     "precision_at_k": 0.722,
+     "ece": 0.014,
      "clears_bar": false
     }
    },
@@ -102,43 +102,43 @@
      }
     }
    ],
-   "alerts_k": 645,
-   "test_months": 2216,
+   "alerts_k": 642,
+   "test_months": 2261,
    "versions": {
     "frozen, current features": {
-     "auc": 0.604,
-     "brier": 0.2476,
-     "brier_base_rate": 0.2508,
+     "auc": 0.605,
+     "brier": 0.2473,
+     "brier_base_rate": 0.2506,
      "passed": false,
-     "precision_at_k": 0.662,
-     "ece": 0.086,
+     "precision_at_k": 0.66,
+     "ece": 0.088,
      "clears_bar": false
     },
     "yearly, current features": {
      "auc": 0.598,
-     "brier": 0.2439,
-     "brier_base_rate": 0.2508,
+     "brier": 0.2443,
+     "brier_base_rate": 0.2506,
      "passed": false,
-     "precision_at_k": 0.634,
-     "ece": 0.042,
+     "precision_at_k": 0.629,
+     "ece": 0.046,
      "clears_bar": false
     },
     "frozen, selected features": {
-     "auc": 0.606,
-     "brier": 0.2473,
-     "brier_base_rate": 0.2508,
+     "auc": 0.607,
+     "brier": 0.2471,
+     "brier_base_rate": 0.2506,
      "passed": false,
      "precision_at_k": 0.65,
-     "ece": 0.079,
+     "ece": 0.08,
      "clears_bar": false
     },
     "yearly, selected features": {
      "auc": 0.602,
-     "brier": 0.2439,
-     "brier_base_rate": 0.2508,
+     "brier": 0.2443,
+     "brier_base_rate": 0.2506,
      "passed": false,
-     "precision_at_k": 0.628,
-     "ece": 0.047,
+     "precision_at_k": 0.626,
+     "ece": 0.048,
      "clears_bar": false
     }
    },
